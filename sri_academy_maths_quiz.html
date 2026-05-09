@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sri Academy – Maths Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --card: #243046;
+    --accent1: #f59e0b;
+    --accent2: #38bdf8;
+    --accent3: #a78bfa;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --radius: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Stars background ── */
+  #stars-bg {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 20% 30%, #1e3a5f44 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 70%, #3b1f6644 0%, transparent 60%);
+  }
+  .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle var(--d) infinite ease-in-out; }
+  @keyframes twinkle { 0%,100%{opacity:.15;transform:scale(1)} 50%{opacity:.9;transform:scale(1.4)} }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* ── Wrapper ── */
+  #app { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  /* ── Header ── */
+  .site-header {
+    text-align: center; padding: 36px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .site-header .logo-badge {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: linear-gradient(135deg, #f59e0b22, #38bdf822);
+    border: 1px solid var(--accent1); border-radius: 50px;
+    padding: 6px 20px; margin-bottom: 14px;
+    font-size: .82rem; letter-spacing: .1em; color: var(--accent1); font-weight: 700;
+  }
+  .site-header h1 {
+    font-family: 'Baloo 2', sans-serif; font-size: clamp(2rem,6vw,3.2rem);
+    font-weight: 800; line-height: 1.1;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .site-header p { color: var(--muted); margin-top: 6px; font-size: .95rem; }
+
+  /* ── Daily Quote ── */
+  .quote-card {
+    background: linear-gradient(135deg, #1e3a5f, #2d1f66);
+    border: 1px solid var(--accent2);
+    border-radius: var(--radius); padding: 20px 24px;
+    margin-bottom: 32px; position: relative; overflow: hidden;
+  }
+  .quote-card::before {
+    content: '"'; font-family: 'Baloo 2', sans-serif; font-size: 120px;
+    color: var(--accent2); opacity: .08;
+    position: absolute; top: -30px; left: 10px; line-height: 1;
+  }
+  .quote-text { font-size: 1.05rem; font-style: italic; color: var(--accent2); font-weight: 600; }
+  .quote-attr { margin-top: 6px; font-size: .8rem; color: var(--muted); }
+
+  /* ── Category Cards ── */
+  .categories { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 40px; }
+  @media(max-width:560px){ .categories{grid-template-columns:1fr;} }
+
+  .cat-card {
+    background: var(--card); border-radius: var(--radius);
+    border: 2px solid transparent;
+    padding: 28px 22px 24px; text-align: center; cursor: pointer;
+    transition: transform .25s, border-color .25s, box-shadow .25s;
+    position: relative; overflow: hidden;
+  }
+  .cat-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, var(--glow) 0%, transparent 70%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .cat-card:hover { transform: translateY(-6px); border-color: var(--glow); box-shadow: 0 0 24px var(--glow)44; }
+  .cat-card:hover::after { opacity: 1; }
+  .cat-card.junior { --glow: #f59e0b; }
+  .cat-card.senior { --glow: #a78bfa; }
+  .cat-card .emoji { font-size: 3rem; margin-bottom: 12px; display: block; }
+  .cat-card h2 { font-family: 'Baloo 2', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--glow); }
+  .cat-card p { color: var(--muted); font-size: .88rem; margin-top: 6px; }
+  .cat-card .btn-start {
+    margin-top: 18px; display: inline-block;
+    background: var(--glow); color: #0f172a;
+    border: none; border-radius: 50px; padding: 10px 28px;
+    font-family: 'Nunito', sans-serif; font-size .95rem; font-weight: 800; cursor: pointer;
+    transition: filter .2s;
+  }
+  .cat-card .btn-start:hover { filter: brightness(1.15); }
+
+  /* ── Modal / Dialog ── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.75); backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal-box {
+    background: var(--surface); border-radius: 24px;
+    border: 1px solid var(--border); padding: 36px 32px;
+    width: min(480px, 92vw); transform: translateY(30px);
+    transition: transform .3s; box-shadow: 0 24px 60px #00000066;
+  }
+  .modal-overlay.open .modal-box { transform: translateY(0); }
+  .modal-box h3 { font-family: 'Baloo 2', sans-serif; font-size: 1.6rem; color: var(--accent1); margin-bottom: 20px; }
+  .field-group { margin-bottom: 16px; }
+  .field-group label { display: block; font-size: .85rem; color: var(--muted); margin-bottom: 6px; }
+  .field-group input, .field-group select {
+    width: 100%; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 16px; color: var(--text);
+    font-family: 'Nunito', sans-serif; font-size: .95rem;
+    outline: none; transition: border-color .2s;
+  }
+  .field-group input:focus, .field-group select:focus { border-color: var(--accent1); }
+  .field-group select option { background: var(--surface); }
+  .modal-actions { display: flex; gap: 12px; margin-top: 24px; }
+  .btn { border: none; border-radius: 50px; padding: 12px 28px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: .95rem; cursor: pointer; transition: filter .2s; }
+  .btn-primary { background: var(--accent1); color: #0f172a; }
+  .btn-secondary { background: var(--border); color: var(--text); }
+  .btn:hover { filter: brightness(1.12); }
+
+  /* ── Quiz Section ── */
+  #quiz-section { display: none; }
+  .quiz-header {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+  }
+  .quiz-header .back-btn {
+    background: var(--card); border: 1px solid var(--border); border-radius: 50%;
+    width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text); font-size: 1.2rem; transition: background .2s;
+    flex-shrink: 0;
+  }
+  .quiz-header .back-btn:hover { background: var(--border); }
+  .quiz-meta { flex: 1; }
+  .quiz-meta h2 { font-family: 'Baloo 2', sans-serif; font-size: 1.3rem; font-weight: 800; }
+  .quiz-meta p { color: var(--muted); font-size: .85rem; }
+
+  .progress-bar-wrap { margin-bottom: 28px; }
+  .progress-bar-label { display: flex; justify-content: space-between; color: var(--muted); font-size: .8rem; margin-bottom: 6px; }
+  .progress-bar-track { height: 8px; background: var(--card); border-radius: 50px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent1), var(--accent2)); border-radius: 50px; transition: width .4s; }
+
+  /* ── Question Card ── */
+  .q-card {
+    background: var(--card); border-radius: var(--radius);
+    border: 1px solid var(--border); padding: 24px;
+    margin-bottom: 18px; transition: border-color .25s;
+  }
+  .q-card.answered { border-color: var(--accent2); }
+  .q-num { font-size: .78rem; color: var(--accent2); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 16px; line-height: 1.5; }
+  .options-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media(max-width:480px){ .options-list{grid-template-columns:1fr;} }
+  .opt-btn {
+    background: var(--surface); border: 2px solid var(--border);
+    border-radius: 12px; padding: 11px 16px;
+    color: var(--text); font-family: 'Nunito', sans-serif; font-size: .9rem; font-weight: 600;
+    cursor: pointer; text-align: left; transition: all .2s; position: relative;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent1); background: var(--accent1)11; }
+  .opt-btn.correct { border-color: var(--green); background: var(--green)22; color: var(--green); }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red)22; color: var(--red); }
+  .opt-btn:disabled { cursor: default; }
+
+  .show-ans-btn {
+    margin-top: 14px; background: none; border: 1px dashed var(--border);
+    border-radius: 8px; padding: 8px 16px; color: var(--muted); font-size: .82rem;
+    cursor: pointer; font-family: 'Nunito', sans-serif; transition: all .2s;
+  }
+  .show-ans-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .answer-reveal {
+    margin-top: 12px; background: var(--green)15; border: 1px solid var(--green)44;
+    border-radius: 10px; padding: 12px 16px; font-size: .88rem; color: var(--green);
+    display: none;
+  }
+  .answer-reveal.visible { display: block; animation: fadeSlide .3s ease; }
+  @keyframes fadeSlide { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+  .submit-btn {
+    display: block; width: 100%; margin-top: 32px;
+    background: linear-gradient(135deg, var(--accent1), #fb923c);
+    border: none; border-radius: 50px; padding: 16px;
+    color: #0f172a; font-family: 'Baloo 2', sans-serif; font-size: 1.2rem; font-weight: 800;
+    cursor: pointer; transition: filter .2s, transform .2s;
+  }
+  .submit-btn:hover { filter: brightness(1.1); transform: translateY(-2px); }
+
+  /* ── Marksheet ── */
+  #marksheet-section { display: none; }
+  .marksheet-card {
+    background: var(--card); border-radius: 24px;
+    border: 2px solid var(--accent1);
+    padding: 40px 32px; max-width: 580px; margin: 0 auto; text-align: center;
+    box-shadow: 0 0 40px var(--accent1)22;
+  }
+  .ms-academy { font-family: 'Baloo 2', sans-serif; font-size: 1.6rem; font-weight: 800; color: var(--accent1); }
+  .ms-title { font-size: .9rem; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 24px; }
+  .ms-divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .ms-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: .95rem; }
+  .ms-row .label { color: var(--muted); }
+  .ms-row .value { font-weight: 700; color: var(--text); }
+  .ms-score-circle {
+    width: 130px; height: 130px; border-radius: 50%; margin: 28px auto;
+    background: conic-gradient(var(--accent1) 0deg, var(--accent1) var(--deg), var(--surface) var(--deg));
+    display: flex; align-items: center; justify-content: center; position: relative;
+  }
+  .ms-score-inner {
+    width: 100px; height: 100px; border-radius: 50%; background: var(--card);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ms-score-num { font-family: 'Baloo 2', sans-serif; font-size: 1.9rem; font-weight: 800; color: var(--accent1); line-height: 1; }
+  .ms-score-denom { font-size: .8rem; color: var(--muted); }
+  .ms-remark {
+    margin-top: 20px; font-size: 1.1rem; font-weight: 800;
+    padding: 10px 24px; border-radius: 50px; display: inline-block;
+  }
+  .remark-ex { background: var(--green)22; color: var(--green); border: 1px solid var(--green)55; }
+  .remark-gd { background: var(--accent2)22; color: var(--accent2); border: 1px solid var(--accent2)55; }
+  .remark-av { background: var(--accent1)22; color: var(--accent1); border: 1px solid var(--accent1)55; }
+  .remark-bf { background: var(--red)22; color: var(--red); border: 1px solid var(--red)55; }
+  .retry-btn {
+    margin-top: 28px; background: var(--accent1); color: #0f172a;
+    border: none; border-radius: 50px; padding: 13px 36px;
+    font-family: 'Baloo 2', sans-serif; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: filter .2s;
+  }
+  .retry-btn:hover { filter: brightness(1.1); }
+  .home-btn {
+    margin-top: 12px; background: var(--surface); color: var(--text);
+    border: 1px solid var(--border); border-radius: 50px; padding: 13px 36px;
+    font-family: 'Baloo 2', sans-serif; font-size: 1rem; font-weight: 800;
+    cursor: pointer; transition: background .2s;
+  }
+  .home-btn:hover { background: var(--border); }
+  .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* ── Footer ── */
+  footer { text-align: center; margin-top: 48px; color: var(--border); font-size: .78rem; }
+</style>
+</head>
+<body>
+
+<div id="stars-bg"></div>
+
+<div id="app">
+  <!-- Header -->
+  <header class="site-header">
+    <div class="logo-badge">⭐ Est. Sri Academy ⭐</div>
+    <h1>Sri Academy<br>Maths Quiz</h1>
+    <p>Challenge yourself. Grow every day.</p>
+  </header>
+
+  <!-- Home Screen -->
+  <div id="home-section">
+    <!-- Daily Quote -->
+    <div class="quote-card">
+      <p class="quote-text" id="daily-quote">Loading quote...</p>
+      <p class="quote-attr" id="quote-attr"></p>
+    </div>
+
+    <!-- Category Cards -->
+    <div class="categories">
+      <div class="cat-card junior" onclick="openNameDialog('junior')">
+        <span class="emoji">🌱</span>
+        <h2>Classes 3 – 5</h2>
+        <p>Friendly questions on numbers, shapes, and basic operations</p>
+        <button class="btn-start" onclick="event.stopPropagation();openNameDialog('junior')">Start Quiz</button>
+      </div>
+      <div class="cat-card senior" onclick="openNameDialog('senior')">
+        <span class="emoji">🚀</span>
+        <h2>Classes 6 – 8</h2>
+        <p>Algebra, geometry, fractions &amp; more challenging problems</p>
+        <button class="btn-start" onclick="event.stopPropagation();openNameDialog('senior')">Start Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quiz Section -->
+  <div id="quiz-section">
+    <div class="quiz-header">
+      <div class="back-btn" onclick="goHome()">←</div>
+      <div class="quiz-meta">
+        <h2 id="quiz-title">Quiz</h2>
+        <p id="quiz-subtitle"></p>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-label">
+        <span id="progress-label">Question 1 of 15</span>
+        <span id="score-label">Score: 0</span>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="questions-container"></div>
+    <button class="submit-btn" id="submit-btn" onclick="submitQuiz()">Submit Quiz 🎯</button>
+  </div>
+
+  <!-- Marksheet -->
+  <div id="marksheet-section">
+    <div class="marksheet-card">
+      <div class="ms-academy">🏫 Sri Academy</div>
+      <div class="ms-title">Maths Quiz — Report Card</div>
+      <div class="ms-divider"></div>
+      <div class="ms-row"><span class="label">Student Name</span><span class="value" id="ms-name">—</span></div>
+      <div class="ms-row"><span class="label">Standard</span><span class="value" id="ms-std">—</span></div>
+      <div class="ms-row"><span class="label">Category</span><span class="value" id="ms-cat">—</span></div>
+      <div class="ms-row"><span class="label">Date</span><span class="value" id="ms-date">—</span></div>
+      <div class="ms-divider"></div>
+      <div class="ms-score-circle" id="ms-circle">
+        <div class="ms-score-inner">
+          <div class="ms-score-num" id="ms-score-num">0</div>
+          <div class="ms-score-denom">/ 15</div>
+        </div>
+      </div>
+      <div class="ms-remark" id="ms-remark">—</div>
+      <div class="ms-divider"></div>
+      <div class="btn-row">
+        <button class="retry-btn" id="retry-btn" onclick="retryQuiz()">Retry Quiz 🔁</button>
+        <button class="home-btn" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 Sri Academy • Maths Quiz App</footer>
+</div>
+
+<!-- Name Dialog Modal -->
+<div class="modal-overlay" id="name-modal">
+  <div class="modal-box">
+    <h3>👋 Before You Begin</h3>
+    <div class="field-group">
+      <label>Your Name</label>
+      <input type="text" id="inp-name" placeholder="Enter your name" maxlength="50">
+    </div>
+    <div class="field-group">
+      <label>Your Standard (Class)</label>
+      <select id="inp-std">
+        <option value="">Select your class</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="startQuiz()">Let's Go! 🚀</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════════
+   STARS
+══════════════════════════════════════════ */
+(function(){
+  const c = document.getElementById('stars-bg');
+  for(let i=0;i<80;i++){
+    const s = document.createElement('div');
+    const sz = Math.random()*2.5+.5;
+    s.className='star';
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;animation-delay:${(Math.random()*5).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+})();
+
+/* ══════════════════════════════════════════
+   DAILY SEED (changes every day)
+══════════════════════════════════════════ */
+function getDaySeed(){
+  const d=new Date();
+  return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+}
+function seededRand(seed){
+  let s=seed;
+  return function(){
+    s=(s*1664525+1013904223)&0xffffffff;
+    return (s>>>0)/4294967296;
+  };
+}
+function shuffle(arr,rng){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(rng()*( i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* ══════════════════════════════════════════
+   DAILY QUOTE
+══════════════════════════════════════════ */
+const quotes=[
+  {q:"Pure mathematics is, in its way, the poetry of logical ideas.",a:"Albert Einstein"},
+  {q:"Mathematics is the music of reason.",a:"James Joseph Sylvester"},
+  {q:"Without mathematics, there's nothing you can do. Everything around you is mathematics.",a:"Shakuntala Devi"},
+  {q:"Do not worry about your difficulties in mathematics. I can assure you mine are still greater.",a:"Albert Einstein"},
+  {q:"Mathematics knows no races or geographic boundaries; for mathematics, the cultural world is one country.",a:"David Hilbert"},
+  {q:"The essence of mathematics lies in its freedom.",a:"Georg Cantor"},
+  {q:"In mathematics, the art of proposing a question must be held of higher value than solving it.",a:"Georg Cantor"},
+  {q:"Mathematics is not about numbers, equations, computations or algorithms: it is about understanding.",a:"William Paul Thurston"},
+  {q:"The only way to learn mathematics is to do mathematics.",a:"Paul Halmos"},
+  {q:"Life is a math equation. In order to gain the most, you have to know how to convert negatives into positives.",a:"Anonymous"},
+  {q:"Go down deep enough into anything and you will find mathematics.",a:"Dean Schlicter"},
+  {q:"Mathematics is the shorthand of the universe.",a:"Roger Bacon"},
+  {q:"A mathematician who is not also something of a poet will never be a complete mathematician.",a:"Karl Weierstrass"},
+  {q:"The mathematician does not study pure mathematics because it is useful; he studies it because he delights in it.",a:"Henri Poincaré"},
+  {q:"Mathematics is the language with which God wrote the universe.",a:"Galileo Galilei"},
+  {q:"Study mathematics, for it is the door to wisdom.",a:"Roger Bacon"},
+  {q:"Arithmetic is being able to count up to twenty without taking off your shoes.",a:"Mickey Mouse"},
+  {q:"Mathematics gives us the only way to think about the very large, the very small, and the very precise.",a:"Anonymous"},
+  {q:"The more you know about mathematics, the more curious the world becomes.",a:"Anonymous"},
+  {q:"Every problem in mathematics has a solution; the beauty is in finding it.",a:"Anonymous"},
+  {q:"Numbers rule the universe.",a:"Pythagoras"},
+  {q:"There is no branch of mathematics, however abstract, which may not someday be applied to the real world.",a:"Nikolai Lobachevsky"},
+  {q:"One of the greatest mathematicians said: Do not have too much respect for the authority of a formula.",a:"Anonymous"},
+  {q:"The study of mathematics, like the Nile, begins in minuteness but ends in magnificence.",a:"Charles Caleb Colton"},
+  {q:"It is not knowledge, but the act of learning that grants the greatest enjoyment.",a:"Carl Friedrich Gauss"},
+  {q:"Mathematics is a place where you can do things which you can't do in the real world.",a:"Marcus du Sautoy"},
+  {q:"In mathematics you don't understand things, you just get used to them.",a:"John von Neumann"},
+  {q:"Beauty is the first test: there is no permanent place in the world for ugly mathematics.",a:"G.H. Hardy"},
+  {q:"Mathematics is the most beautiful and most powerful creation of the human spirit.",a:"Stefan Banach"},
+  {q:"What we know is a drop; what we don't know is an ocean — especially in mathematics.",a:"Isaac Newton (adapted)"},
+  {q:"Mathematics is not only real, but it is the only reality.",a:"Martin Gardner"},
+];
+(function(){
+  const seed=getDaySeed();
+  const idx=seed%quotes.length;
+  const q=quotes[idx];
+  document.getElementById('daily-quote').textContent=q.q;
+  document.getElementById('quote-attr').textContent='— '+q.a;
+})();
+
+/* ══════════════════════════════════════════
+   QUESTION BANKS
+══════════════════════════════════════════ */
+const juniorBank=[
+  // Addition & Subtraction
+  {q:"What is 347 + 256?",opts:["593","603","600","583"],ans:1,exp:"347+256 = 603"},
+  {q:"What is 500 – 178?",opts:["322","332","312","342"],ans:0,exp:"500–178 = 322"},
+  {q:"A basket has 45 apples. 18 are taken out. How many are left?",opts:["27","25","23","29"],ans:0,exp:"45–18 = 27"},
+  {q:"What is 64 + 37 + 15?",opts:["116","114","118","112"],ans:0,exp:"64+37+15 = 116"},
+  {q:"What is 800 – 365?",opts:["435","445","425","455"],ans:0,exp:"800–365 = 435"},
+  // Multiplication & Division
+  {q:"What is 8 × 7?",opts:["54","56","58","52"],ans:1,exp:"8×7 = 56"},
+  {q:"What is 9 × 6?",opts:["54","48","56","63"],ans:0,exp:"9×6 = 54"},
+  {q:"48 ÷ 6 = ?",opts:["6","7","8","9"],ans:2,exp:"48÷6 = 8"},
+  {q:"What is 12 × 5?",opts:["55","60","65","70"],ans:1,exp:"12×5 = 60"},
+  {q:"63 ÷ 7 = ?",opts:["7","8","9","6"],ans:2,exp:"63÷7 = 9"},
+  // Fractions
+  {q:"Which fraction is equivalent to 1/2?",opts:["2/3","3/4","4/8","5/9"],ans:2,exp:"4/8 = 1/2"},
+  {q:"What is 1/4 + 1/4?",opts:["1/8","2/4","1/2","3/4"],ans:1,exp:"1/4+1/4 = 2/4 = 1/2"},
+  {q:"If a pizza is cut into 8 equal slices and you eat 3, what fraction is left?",opts:["3/8","5/8","1/2","4/8"],ans:1,exp:"8–3=5 slices left → 5/8"},
+  // Shapes & Geometry
+  {q:"How many sides does a hexagon have?",opts:["5","6","7","8"],ans:1,exp:"A hexagon has 6 sides"},
+  {q:"What is the perimeter of a square with side 7 cm?",opts:["21 cm","28 cm","14 cm","35 cm"],ans:1,exp:"Perimeter = 4×7 = 28 cm"},
+  {q:"What is the area of a rectangle 5 cm × 4 cm?",opts:["20 cm²","18 cm²","22 cm²","16 cm²"],ans:0,exp:"Area = 5×4 = 20 cm²"},
+  {q:"How many vertices does a cube have?",opts:["6","8","10","12"],ans:1,exp:"A cube has 8 vertices"},
+  // Patterns & Numbers
+  {q:"What comes next: 2, 4, 8, 16, __?",opts:["24","30","32","18"],ans:2,exp:"Each number is doubled → 16×2=32"},
+  {q:"What is the value of 4² (4 squared)?",opts:["8","12","16","20"],ans:2,exp:"4²= 4×4 = 16"},
+  {q:"How many zeros are in one lakh (1,00,000)?",opts:["4","5","6","3"],ans:1,exp:"1,00,000 has 5 zeros"},
+  // Time & Money
+  {q:"How many minutes are there in 2 hours 30 minutes?",opts:["130","140","150","160"],ans:2,exp:"2×60+30 = 150 minutes"},
+  {q:"Ravi has ₹250. He spends ₹87. How much is left?",opts:["₹153","₹163","₹173","₹143"],ans:1,exp:"250–87 = ₹163"},
+  // Word Problems
+  {q:"A classroom has 6 rows of 8 desks each. How many desks in total?",opts:["42","48","54","56"],ans:1,exp:"6×8 = 48 desks"},
+  {q:"There are 5 packets of biscuits with 12 biscuits each. How many biscuits total?",opts:["50","55","60","65"],ans:2,exp:"5×12 = 60 biscuits"},
+  {q:"What is the Roman numeral for 25?",opts:["XXV","XXIV","XXVI","XXIII"],ans:0,exp:"XXV = 25"},
+  {q:"What is the LCM of 4 and 6?",opts:["12","24","6","8"],ans:0,exp:"LCM(4,6) = 12"},
+  {q:"What is the HCF of 12 and 18?",opts:["3","4","6","9"],ans:2,exp:"HCF(12,18) = 6"},
+  {q:"Round 487 to the nearest hundred.",opts:["400","450","500","490"],ans:2,exp:"487 rounds to 500"},
+  {q:"What is ¾ of 40?",opts:["25","30","35","20"],ans:1,exp:"¾ × 40 = 30"},
+  {q:"In a bag there are 5 red, 3 blue, 2 green balls. How many balls in total?",opts:["8","9","10","11"],ans:2,exp:"5+3+2 = 10 balls"},
+  {q:"What is 15% of 200?",opts:["25","30","20","35"],ans:1,exp:"15/100×200 = 30"},
+  {q:"What is the successor of 9,999?",opts:["9,998","10,000","10,001","9,990"],ans:1,exp:"Successor = 9,999+1 = 10,000"},
+  {q:"What is 7 × 8 + 3?",opts:["54","59","53","61"],ans:1,exp:"7×8=56, 56+3=59"},
+  {q:"A train departs at 09:30 and arrives at 13:00. How long is the journey?",opts:["3 hrs","3 hrs 30 min","4 hrs","2 hrs 30 min"],ans:1,exp:"13:00–09:30 = 3 hrs 30 min"},
+  {q:"What is the product of the first five natural numbers?",opts:["100","120","60","150"],ans:1,exp:"1×2×3×4×5 = 120"},
+];
+
+const seniorBank=[
+  // Algebra
+  {q:"Solve: 2x + 5 = 17",opts:["x=5","x=6","x=7","x=4"],ans:1,exp:"2x=17–5=12 → x=6"},
+  {q:"If 3y – 4 = 11, what is y?",opts:["4","5","6","7"],ans:1,exp:"3y=15 → y=5"},
+  {q:"Expand (a + b)²",opts:["a²+b²","a²+2ab+b²","a²–2ab+b²","2a+2b"],ans:1,exp:"(a+b)² = a²+2ab+b²"},
+  {q:"Factorise: x² – 9",opts:["(x+9)(x–9)","(x–3)²","(x+3)(x–3)","(x–9)(x+1)"],ans:2,exp:"x²–9 = (x+3)(x–3)"},
+  {q:"What is the value of x²+x when x=3?",opts:["9","12","15","6"],ans:1,exp:"9+3=12"},
+  // Ratios & Proportions
+  {q:"If the ratio of boys to girls is 3:5 and there are 24 boys, how many girls are there?",opts:["36","40","32","38"],ans:1,exp:"3/5 = 24/x → x=40"},
+  {q:"Divide ₹480 in the ratio 3:5.",opts:["₹180 & ₹300","₹160 & ₹320","₹240 & ₹240","₹200 & ₹280"],ans:0,exp:"3/8×480=180, 5/8×480=300"},
+  // Percentages
+  {q:"A shirt costs ₹800. A 25% discount is given. What is the sale price?",opts:["₹600","₹550","₹650","₹700"],ans:0,exp:"Discount=200, Sale price=600"},
+  {q:"A population grew from 4000 to 5000. What is the percentage increase?",opts:["20%","25%","30%","15%"],ans:1,exp:"1000/4000×100 = 25%"},
+  // Geometry
+  {q:"What is the area of a triangle with base 10 cm and height 8 cm?",opts:["40 cm²","80 cm²","45 cm²","60 cm²"],ans:0,exp:"½×10×8 = 40 cm²"},
+  {q:"What is the circumference of a circle with radius 7 cm? (π=22/7)",opts:["44 cm","22 cm","88 cm","66 cm"],ans:0,exp:"2×22/7×7 = 44 cm"},
+  {q:"Find the area of a circle with radius 14 cm. (π=22/7)",opts:["616 cm²","484 cm²","308 cm²","196 cm²"],ans:0,exp:"22/7×14²=616 cm²"},
+  {q:"Two angles of a triangle are 55° and 65°. Find the third angle.",opts:["60°","55°","70°","65°"],ans:0,exp:"180–55–65=60°"},
+  {q:"The sum of interior angles of a quadrilateral is:",opts:["270°","360°","180°","540°"],ans:1,exp:"Sum of interior angles of quadrilateral = 360°"},
+  // Integers & Number Theory
+  {q:"What is (–8) × (–5)?",opts:["–40","40","–13","13"],ans:1,exp:"Negative × Negative = Positive → 40"},
+  {q:"What is the LCM of 12, 15, and 20?",opts:["60","120","30","90"],ans:0,exp:"LCM(12,15,20) = 60"},
+  {q:"What is the HCF of 36 and 48?",opts:["6","9","12","18"],ans:2,exp:"HCF(36,48) = 12"},
+  // Linear Equations
+  {q:"If 5x = 3x + 14, then x = ?",opts:["5","6","7","8"],ans:2,exp:"2x=14 → x=7"},
+  {q:"The sum of two consecutive integers is 47. Find them.",opts:["23 & 24","22 & 25","21 & 26","24 & 23"],ans:0,exp:"n+(n+1)=47 → n=23; 23 & 24"},
+  // Exponents
+  {q:"What is 2⁵?",opts:["16","32","64","25"],ans:1,exp:"2⁵=32"},
+  {q:"Simplify: 3³ × 3²",opts:["3⁶","3⁵","9⁵","27"],ans:1,exp:"3³×3² = 3^(3+2) = 3⁵"},
+  // Data & Statistics
+  {q:"Find the mean of 4, 7, 13, 16, 20.",opts:["11","12","13","10"],ans:1,exp:"(4+7+13+16+20)/5 = 60/5 = 12"},
+  {q:"What is the median of 3, 7, 8, 10, 15?",opts:["7","8","10","9"],ans:1,exp:"Middle value of ordered set = 8"},
+  {q:"Find the mode of 2, 3, 3, 5, 7, 3, 9.",opts:["2","3","5","7"],ans:1,exp:"3 appears most often (3 times)"},
+  // Profit & Loss
+  {q:"An item is bought for ₹600 and sold for ₹750. Find the profit percentage.",opts:["20%","25%","15%","30%"],ans:1,exp:"Profit=150; 150/600×100=25%"},
+  {q:"If a cycle is sold for ₹1680 at a 16% loss, find its cost price.",opts:["₹2000","₹1960","₹2100","₹1800"],ans:0,exp:"CP=1680/0.84 = ₹2000"},
+  // Speed & Distance
+  {q:"A car travels 240 km in 4 hours. What is its speed?",opts:["50 km/h","55 km/h","60 km/h","65 km/h"],ans:2,exp:"Speed=240/4=60 km/h"},
+  {q:"If speed is 45 km/h and time is 3 hours, distance = ?",opts:["120 km","130 km","135 km","145 km"],ans:2,exp:"D=45×3=135 km"},
+  // Pythagoras
+  {q:"In a right-angled triangle the two legs are 3 cm and 4 cm. Find the hypotenuse.",opts:["5 cm","6 cm","7 cm","8 cm"],ans:0,exp:"√(9+16)=√25=5 cm"},
+  // Symmetry & Mensuration
+  {q:"What is the volume of a cube with side 5 cm?",opts:["25 cm³","75 cm³","100 cm³","125 cm³"],ans:3,exp:"V=5³=125 cm³"},
+  {q:"What is the surface area of a cube with side 4 cm?",opts:["64 cm²","96 cm²","48 cm²","80 cm²"],ans:1,exp:"SA=6×4²=96 cm²"},
+  {q:"A rectangular box is 8 cm × 5 cm × 3 cm. Find its volume.",opts:["100 cm³","110 cm³","120 cm³","130 cm³"],ans:2,exp:"V=8×5×3=120 cm³"},
+  {q:"What is the value of √144?",opts:["11","12","13","14"],ans:1,exp:"√144=12"},
+  {q:"Solve: 4(x–2) = 20",opts:["x=5","x=6","x=7","x=8"],ans:2,exp:"4x–8=20 → 4x=28 → x=7"},
+  {q:"Find the simple interest on ₹5000 at 6% p.a. for 2 years.",opts:["₹500","₹550","₹600","₹650"],ans:2,exp:"SI=5000×6×2/100=₹600"},
+];
+
+/* ══════════════════════════════════════════
+   STATE
+══════════════════════════════════════════ */
+let state={
+  category:null,
+  studentName:'',
+  studentStd:'',
+  questions:[],
+  answers:{},
+  score:0
+};
+
+/* ══════════════════════════════════════════
+   QUOTE OF THE DAY
+══════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════
+   DIALOG
+══════════════════════════════════════════ */
+function openNameDialog(cat){
+  state.category=cat;
+  const sel=document.getElementById('inp-std');
+  sel.innerHTML='<option value="">Select your class</option>';
+  const classes=cat==='junior'?['Class 3','Class 4','Class 5']:['Class 6','Class 7','Class 8'];
+  classes.forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c; o.textContent=c; sel.appendChild(o);
+  });
+  document.getElementById('inp-name').value='';
+  document.getElementById('name-modal').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('name-modal').classList.remove('open');
+}
+
+/* ══════════════════════════════════════════
+   START QUIZ
+══════════════════════════════════════════ */
+function startQuiz(){
+  const name=document.getElementById('inp-name').value.trim();
+  const std=document.getElementById('inp-std').value;
+  if(!name){alert('Please enter your name!');return;}
+  if(!std){alert('Please select your class!');return;}
+  state.studentName=name;
+  state.studentStd=std;
+  state.answers={};
+  state.score=0;
+  closeModal();
+
+  // Pick 15 questions: seed = day + category
+  const bank=state.category==='junior'?juniorBank:seniorBank;
+  const daySeed=getDaySeed()+(state.category==='junior'?0:9999);
+  const dayRng=seededRand(daySeed);
+  const dailyPool=shuffle(bank,dayRng).slice(0,15);
+
+  // Per-device ordering: combine day seed with a device fingerprint
+  const deviceSeed=daySeed^(window.screen.width*1000+window.screen.height);
+  const deviceRng=seededRand(deviceSeed);
+  state.questions=shuffle(dailyPool,deviceRng);
+
+  renderQuiz();
+  document.getElementById('home-section').style.display='none';
+  document.getElementById('quiz-section').style.display='block';
+  document.getElementById('marksheet-section').style.display='none';
+  window.scrollTo(0,0);
+}
+
+/* ══════════════════════════════════════════
+   RENDER QUIZ
+══════════════════════════════════════════ */
+function renderQuiz(){
+  const cat=state.category==='junior'?'Classes 3–5':'Classes 6–8';
+  document.getElementById('quiz-title').textContent=cat+' Quiz';
+  document.getElementById('quiz-subtitle').textContent=state.studentName+' · '+state.studentStd;
+  updateProgress();
+
+  const container=document.getElementById('questions-container');
+  container.innerHTML='';
+  state.questions.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='q-card';
+    card.id='qcard-'+i;
+
+    const optsBtns=q.opts.map((o,oi)=>`
+      <button class="opt-btn" id="opt-${i}-${oi}" onclick="selectAnswer(${i},${oi})">
+        <span style="font-weight:800;margin-right:8px;opacity:.5">${String.fromCharCode(65+oi)}.</span>${o}
+      </button>`).join('');
+
+    card.innerHTML=`
+      <div class="q-num">Question ${i+1} of 15</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options-list">${optsBtns}</div>
+      <button class="show-ans-btn" id="shans-${i}" onclick="toggleAnswer(${i})">👁 Show Answer</button>
+      <div class="answer-reveal" id="ans-reveal-${i}">
+        ✅ <strong>Correct Answer:</strong> ${q.opts[q.ans]}<br>
+        <span style="opacity:.8;font-size:.82rem">📖 ${q.exp}</span>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+
+function selectAnswer(qi,oi){
+  if(state.answers[qi]!==undefined) return; // already answered
+  state.answers[qi]=oi;
+  const q=state.questions[qi];
+  const card=document.getElementById('qcard-'+qi);
+  card.classList.add('answered');
+
+  for(let i=0;i<4;i++){
+    const btn=document.getElementById(`opt-${qi}-${i}`);
+    if(!btn) continue;
+    btn.disabled=true;
+    if(i===q.ans) btn.classList.add('correct');
+    else if(i===oi) btn.classList.add('wrong');
+  }
+  updateProgress();
+}
+
+function toggleAnswer(qi){
+  const el=document.getElementById('ans-reveal-'+qi);
+  const btn=document.getElementById('shans-'+qi);
+  el.classList.toggle('visible');
+  btn.textContent=el.classList.contains('visible')?'🙈 Hide Answer':'👁 Show Answer';
+}
+
+function updateProgress(){
+  const answered=Object.keys(state.answers).length;
+  const pct=answered/15*100;
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('progress-label').textContent=`Answered: ${answered} / 15`;
+  let sc=0;
+  Object.entries(state.answers).forEach(([qi,oi])=>{
+    if(state.questions[qi]&&oi===state.questions[qi].ans) sc++;
+  });
+  document.getElementById('score-label').textContent='Score: '+sc;
+}
+
+/* ══════════════════════════════════════════
+   SUBMIT
+══════════════════════════════════════════ */
+function submitQuiz(){
+  const unanswered=15-Object.keys(state.answers).length;
+  if(unanswered>0){
+    if(!confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`)) return;
+  }
+  // compute final score
+  let sc=0;
+  state.questions.forEach((q,i)=>{
+    if(state.answers[i]===q.ans) sc++;
+  });
+  state.score=sc;
+  showMarksheet();
+}
+
+/* ══════════════════════════════════════════
+   MARKSHEET
+══════════════════════════════════════════ */
+function showMarksheet(){
+  document.getElementById('quiz-section').style.display='none';
+  document.getElementById('marksheet-section').style.display='block';
+
+  document.getElementById('ms-name').textContent=state.studentName;
+  document.getElementById('ms-std').textContent=state.studentStd;
+  document.getElementById('ms-cat').textContent=state.category==='junior'?'Classes 3–5':'Classes 6–8';
+
+  const now=new Date();
+  document.getElementById('ms-date').textContent=now.toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+
+  const sc=state.score;
+  const deg=Math.round((sc/15)*360);
+  document.getElementById('ms-circle').style.setProperty('--deg',deg+'deg');
+  document.getElementById('ms-score-num').textContent=sc;
+
+  let remark,cls;
+  if(sc>=13){remark='🏆 Excellent!';cls='remark-ex';}
+  else if(sc>=10){remark='⭐ Good Work!';cls='remark-gd';}
+  else if(sc>=7){remark='👍 Average';cls='remark-av';}
+  else{remark='📚 Needs Improvement';cls='remark-bf';}
+
+  const el=document.getElementById('ms-remark');
+  el.textContent=remark;
+  el.className='ms-remark '+cls;
+
+  window.scrollTo(0,0);
+}
+
+/* ══════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════ */
+function goHome(){
+  document.getElementById('home-section').style.display='block';
+  document.getElementById('quiz-section').style.display='none';
+  document.getElementById('marksheet-section').style.display='none';
+  window.scrollTo(0,0);
+}
+function retryQuiz(){
+  // Re-start same category with same student
+  document.getElementById('marksheet-section').style.display='none';
+  state.answers={};
+  state.score=0;
+  // re-pick questions (same daily set but re-shuffle per device)
+  const bank=state.category==='junior'?juniorBank:seniorBank;
+  const daySeed=getDaySeed()+(state.category==='junior'?0:9999);
+  const dayRng=seededRand(daySeed);
+  const dailyPool=shuffle(bank,dayRng).slice(0,15);
+  const deviceSeed=daySeed^(window.screen.width*1234+window.screen.height*567+Date.now()%1000);
+  const deviceRng=seededRand(deviceSeed);
+  state.questions=shuffle(dailyPool,deviceRng);
+  renderQuiz();
+  document.getElementById('quiz-section').style.display='block';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
