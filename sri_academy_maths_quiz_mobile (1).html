@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sri Academy – Maths Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ══════════ TOKENS ══════════ */
+:root{
+  --bg:#0d1b2a;
+  --surface:#152437;
+  --card:#1c2f45;
+  --card2:#243350;
+  --accent:#f59e0b;
+  --blue:#38bdf8;
+  --purple:#a78bfa;
+  --green:#4ade80;
+  --red:#f87171;
+  --orange:#fb923c;
+  --text:#f0f6ff;
+  --muted:#7a94b0;
+  --border:#2a3f58;
+  --r:16px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%;overflow-x:hidden}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+/* ══════════ STARS ══════════ */
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(ellipse at 15% 20%,#1a3a6022 0,transparent 55%),
+             radial-gradient(ellipse at 85% 75%,#2a1a5022 0,transparent 55%);}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,3s) infinite ease-in-out;}
+@keyframes twinkle{0%,100%{opacity:.1;transform:scale(1)}50%{opacity:.85;transform:scale(1.5)}}
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+#app{position:relative;z-index:1;max-width:430px;margin:0 auto;padding:0 0 calc(32px + var(--safe-bottom));min-height:100vh;}
+
+/* ══════════ TOP BAR ══════════ */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;background:var(--bg);backdrop-filter:blur(12px);}
+.top-bar .logo{font-family:'Baloo 2',sans-serif;font-size:1.15rem;font-weight:800;background:linear-gradient(120deg,var(--accent),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.top-bar .badge{font-size:.68rem;font-weight:700;letter-spacing:.08em;background:var(--accent)22;color:var(--accent);border:1px solid var(--accent)55;border-radius:50px;padding:4px 10px;}
+
+.inner{padding:0 14px;}
+
+/* ══════════ HOME HERO ══════════ */
+.hero{text-align:center;padding:28px 0 20px;}
+.hero .crown{font-size:2.6rem;display:block;margin-bottom:8px;animation:bob 3s ease-in-out infinite;}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.hero h1{font-family:'Baloo 2',sans-serif;font-size:2rem;font-weight:800;line-height:1.1;background:linear-gradient(135deg,var(--accent),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{color:var(--muted);font-size:.85rem;margin-top:5px;}
+
+/* ══════════ QUOTE CARD ══════════ */
+.quote-card{background:linear-gradient(135deg,#132440,#1f1545);border:1px solid var(--blue)66;border-radius:var(--r);padding:16px 18px;margin:16px 0 20px;position:relative;overflow:hidden;}
+.quote-card::before{content:'\201C';font-family:'Baloo 2',sans-serif;font-size:90px;color:var(--blue);opacity:.07;position:absolute;top:-22px;left:6px;line-height:1;}
+.quote-text{font-size:.88rem;font-style:italic;color:var(--blue);font-weight:700;line-height:1.55;position:relative;}
+.quote-attr{margin-top:6px;font-size:.72rem;color:var(--muted);}
+
+.sec-label{font-size:.7rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+
+/* ══════════ CATEGORY CARDS ══════════ */
+.cat-grid{display:flex;flex-direction:column;gap:12px;margin-bottom:28px;}
+.cat-card{background:var(--card);border-radius:var(--r);border:2px solid transparent;padding:20px 18px;cursor:pointer;display:flex;align-items:center;gap:16px;transition:border-color .2s,box-shadow .2s,transform .15s;position:relative;overflow:hidden;-webkit-user-select:none;user-select:none;}
+.cat-card::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 10% 50%,var(--glow)18 0,transparent 60%);opacity:0;transition:opacity .3s;}
+.cat-card:active{transform:scale(.975);}
+.cat-card.junior{--glow:#f59e0b;}
+.cat-card.senior{--glow:#a78bfa;}
+.cat-card.advanced{--glow:#fb923c;}
+.cat-card:hover{border-color:var(--glow);box-shadow:0 0 20px var(--glow)33;}
+.cat-card:hover::before{opacity:1;}
+.cat-icon{width:58px;height:58px;border-radius:14px;background:var(--glow)20;border:1.5px solid var(--glow)44;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.cat-info{flex:1;}
+.cat-info h2{font-family:'Baloo 2',sans-serif;font-size:1.15rem;font-weight:800;color:var(--glow);}
+.cat-info p{color:var(--muted);font-size:.78rem;margin-top:3px;line-height:1.4;}
+.cat-arrow{color:var(--glow);font-size:1.3rem;flex-shrink:0;opacity:.7;}
+.cat-timer-tag{display:inline-block;font-size:.65rem;font-weight:700;margin-top:5px;padding:2px 8px;border-radius:20px;background:var(--glow)18;color:var(--glow);border:1px solid var(--glow)33;}
+
+/* ══════════ STICKY PROGRESS ══════════ */
+.sticky-prog{position:sticky;top:53px;z-index:40;background:var(--bg);padding:10px 14px 8px;border-bottom:1px solid var(--border);}
+.prog-meta{display:flex;justify-content:space-between;font-size:.73rem;color:var(--muted);margin-bottom:5px;}
+.prog-track{height:7px;background:var(--card);border-radius:50px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:50px;transition:width .4s cubic-bezier(.4,0,.2,1);}
+
+.quiz-body{padding:14px 14px 0;}
+
+/* ══════════ QUESTION CARDS ══════════ */
+.q-card{background:var(--card);border-radius:var(--r);border:1.5px solid var(--border);padding:18px 15px;margin-bottom:14px;transition:border-color .25s,opacity .3s;}
+.q-card.answered-correct{border-color:var(--green)88;}
+.q-card.answered-wrong{border-color:var(--red)88;}
+.q-card.timed-out{border-color:var(--accent)66;opacity:.88;}
+.q-card.locked{opacity:.38;pointer-events:none;}
+
+.locked-msg{display:flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;margin-bottom:10px;}
+
+.q-num{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:6px;}
+.q-num.adv{color:var(--orange);}
+.q-num.sen{color:var(--purple);}
+
+/* ══════════ PER-QUESTION TIMER ══════════ */
+.q-timer-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.q-timer-track{flex:1;height:5px;background:var(--card2);border-radius:50px;overflow:hidden;}
+.q-timer-fill{height:100%;border-radius:50px;background:var(--green);transition:width 1s linear, background .3s;}
+.q-timer-fill.warn{background:var(--accent);}
+.q-timer-fill.danger{background:var(--red);}
+.q-timer-num{font-size:.7rem;font-weight:800;font-family:'Baloo 2',sans-serif;min-width:30px;text-align:right;color:var(--muted);}
+.q-timer-num.warn{color:var(--accent);}
+.q-timer-num.danger{color:var(--red);}
+
+.q-text{font-size:.95rem;font-weight:700;line-height:1.55;margin-bottom:14px;color:var(--text);}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt-btn{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:13px 14px;color:var(--text);font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;text-align:left;display:flex;align-items:center;gap:10px;transition:border-color .18s,background .18s,color .18s;-webkit-user-select:none;user-select:none;width:100%;}
+.opt-btn:active:not(:disabled){transform:scale(.98);}
+.opt-letter{width:26px;height:26px;border-radius:8px;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex-shrink:0;transition:background .18s,color .18s;}
+.opt-btn:disabled{cursor:default;}
+
+/* Selection state */
+.opt-btn.selected{border-color:var(--blue);background:var(--blue)12;color:var(--blue);}
+.opt-btn.selected .opt-letter{background:var(--blue)44;color:var(--blue);}
+/* Result states */
+.opt-btn.correct{border-color:var(--green);background:var(--green)15;color:var(--green);}
+.opt-btn.correct .opt-letter{background:var(--green)44;color:var(--green);}
+.opt-btn.wrong{border-color:var(--red);background:var(--red)15;color:var(--red);}
+.opt-btn.wrong .opt-letter{background:var(--red)44;color:var(--red);}
+
+/* ══════════ SHOW ANSWER BTN ══════════ */
+.show-ans-btn{
+  margin-top:12px;background:none;
+  border:1.5px dashed var(--border);border-radius:10px;
+  padding:9px 14px;color:var(--muted);
+  font-size:.78rem;font-family:'Nunito',sans-serif;font-weight:700;
+  cursor:not-allowed;width:100%;text-align:center;
+  transition:border-color .2s,color .2s,opacity .2s;
+  opacity:.4;
+}
+.show-ans-btn.ready{
+  opacity:1;cursor:pointer;
+  border-color:var(--blue)88;color:var(--blue);
+  border-style:solid;
+}
+.show-ans-btn.ready:active{transform:scale(.97);}
+.show-ans-btn.ready:hover{border-color:var(--blue);background:var(--blue)0d;}
+
+/* Advanced show-ans styling */
+.show-ans-btn.ready-adv{
+  opacity:1;cursor:pointer;
+  border-color:var(--orange)88;color:var(--orange);
+  border-style:solid;
+}
+.show-ans-btn.ready-adv:active{transform:scale(.97);}
+
+.ans-reveal{margin-top:10px;background:var(--green)12;border:1px solid var(--green)44;border-radius:12px;padding:12px 14px;font-size:.82rem;color:var(--green);display:none;line-height:1.5;}
+.ans-reveal.open{display:block;animation:slideIn .25s ease;}
+.ans-feedback{margin-top:8px;font-size:.78rem;font-weight:700;padding:7px 10px;border-radius:8px;}
+.fb-correct{background:var(--green)15;color:var(--green);}
+.fb-wrong{background:var(--red)15;color:var(--red);}
+.fb-timeout{background:var(--accent)15;color:var(--accent);}
+@keyframes slideIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════ SUBMIT BTN ══════════ */
+.submit-wrap{padding:14px 14px calc(16px + var(--safe-bottom));}
+.submit-btn{display:block;width:100%;background:linear-gradient(135deg,var(--accent),#f97316);border:none;border-radius:50px;padding:17px;color:#0d1b2a;font-family:'Baloo 2',sans-serif;font-size:1.15rem;font-weight:800;cursor:pointer;letter-spacing:.02em;box-shadow:0 6px 24px var(--accent)44;transition:filter .2s,transform .15s;}
+.submit-btn:active{transform:scale(.97);}
+.submit-btn:hover{filter:brightness(1.1);}
+
+/* ══════════ MARKSHEET ══════════ */
+.ms-wrap{padding:16px 14px;}
+.ms-card{background:var(--card);border-radius:22px;border:2px solid var(--accent)88;padding:28px 20px 24px;box-shadow:0 0 40px var(--accent)18;text-align:center;}
+.ms-logo-row{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:4px;}
+.ms-logo{font-family:'Baloo 2',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent);}
+.ms-subtitle{font-size:.7rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:20px;}
+.ms-divider{height:1px;background:var(--border);margin:16px 0;}
+.ms-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:.88rem;}
+.ms-row .lbl{color:var(--muted);}
+.ms-row .val{font-weight:800;color:var(--text);text-align:right;max-width:55%;}
+.score-ring-wrap{margin:20px auto 4px;position:relative;width:120px;height:120px;}
+.score-ring{transform:rotate(-90deg);}
+.ring-track{fill:none;stroke:var(--card2);stroke-width:10;}
+.ring-fill{fill:none;stroke:var(--accent);stroke-width:10;stroke-linecap:round;stroke-dasharray:314;stroke-dashoffset:314;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-big{font-family:'Baloo 2',sans-serif;font-size:2rem;font-weight:800;color:var(--accent);line-height:1;}
+.score-denom{font-size:.75rem;color:var(--muted);}
+.ms-remark{margin:18px auto 0;font-size:1rem;font-weight:800;padding:10px 22px;border-radius:50px;display:inline-block;}
+.rem-ex{background:var(--green)1a;color:var(--green);border:1px solid var(--green)55;}
+.rem-gd{background:var(--blue)1a;color:var(--blue);border:1px solid var(--blue)55;}
+.rem-av{background:var(--accent)1a;color:var(--accent);border:1px solid var(--accent)55;}
+.rem-bf{background:var(--red)1a;color:var(--red);border:1px solid var(--red)55;}
+.ms-btn-col{display:flex;flex-direction:column;gap:10px;margin-top:22px;}
+.ms-btn{border:none;border-radius:50px;padding:15px;font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:800;cursor:pointer;transition:filter .2s,transform .15s;}
+.ms-btn:active{transform:scale(.97);}
+.ms-btn-primary{background:var(--accent);color:#0d1b2a;}
+.ms-btn-primary:hover{filter:brightness(1.1);}
+.ms-btn-ghost{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.ms-btn-ghost:hover{background:var(--border);}
+
+/* ══════════ BOTTOM-SHEET MODAL ══════════ */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .28s;display:flex;align-items:flex-end;}
+.overlay.open{opacity:1;pointer-events:all;}
+.sheet{width:100%;background:var(--surface);border-radius:24px 24px 0 0;padding:0 20px calc(28px + var(--safe-bottom));transform:translateY(100%);transition:transform .32s cubic-bezier(.4,0,.2,1);border-top:1px solid var(--border);max-height:92vh;overflow-y:auto;}
+.overlay.open .sheet{transform:translateY(0);}
+.sheet-handle{width:42px;height:4px;border-radius:2px;background:var(--border);margin:12px auto 20px;}
+.sheet h3{font-family:'Baloo 2',sans-serif;font-size:1.45rem;font-weight:800;color:var(--accent);margin-bottom:20px;}
+.field{margin-bottom:15px;}
+.field label{display:block;font-size:.78rem;color:var(--muted);margin-bottom:6px;font-weight:700;letter-spacing:.04em;}
+.field input,.field select{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:14px 15px;color:var(--text);font-family:'Nunito',sans-serif;font-size:.95rem;outline:none;transition:border-color .2s;-webkit-appearance:none;appearance:none;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a94b0' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;}
+.field select option{background:var(--surface);}
+.sheet-btns{display:flex;gap:10px;margin-top:24px;}
+.sht-btn{flex:1;border:none;border-radius:50px;padding:15px;font-family:'Nunito',sans-serif;font-size:.95rem;font-weight:800;cursor:pointer;transition:filter .2s;}
+.sht-btn-ok{background:var(--accent);color:#0d1b2a;}
+.sht-btn-ok:hover{filter:brightness(1.1);}
+.sht-btn-cancel{background:var(--border);color:var(--text);}
+
+.footer{text-align:center;padding:24px 0 8px;color:var(--border);font-size:.7rem;}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <span class="logo">🏫 Sri Academy</span>
+    <span class="badge">Maths Quiz</span>
+  </div>
+
+  <!-- ══════════════════════════════ HOME ══════════════════════════════ -->
+  <div id="sec-home">
+    <div class="inner">
+      <div class="hero">
+        <span class="crown">🧮</span>
+        <h1>Daily Maths Quiz</h1>
+        <p>New questions every day · Challenge yourself!</p>
+      </div>
+
+      <div class="quote-card">
+        <p class="quote-text" id="daily-quote">Loading…</p>
+        <p class="quote-attr" id="quote-attr"></p>
+      </div>
+
+      <p class="sec-label">Choose your level</p>
+      <div class="cat-grid">
+        <div class="cat-card junior" onclick="openSheet('junior')">
+          <div class="cat-icon">🌱</div>
+          <div class="cat-info">
+            <h2>Classes 3 – 5</h2>
+            <p>Numbers, shapes &amp; basic operations</p>
+            <span class="cat-timer-tag">⏱ 45 sec / question</span>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+        <div class="cat-card senior" onclick="openSheet('senior')">
+          <div class="cat-icon">🚀</div>
+          <div class="cat-info">
+            <h2>Classes 6 – 8</h2>
+            <p>Algebra, geometry &amp; more</p>
+            <span class="cat-timer-tag">⏱ 35 sec / question</span>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+        <div class="cat-card advanced" onclick="openSheet('advanced')">
+          <div class="cat-icon">🧠</div>
+          <div class="cat-info">
+            <h2>Classes 9 – 10</h2>
+            <p>Quadratics, trigonometry &amp; beyond</p>
+            <span class="cat-timer-tag">⏱ 25 sec / question</span>
+          </div>
+          <span class="cat-arrow">›</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer">© 2025 Sri Academy</div>
+  </div>
+
+  <!-- ══════════════════════════════ QUIZ ══════════════════════════════ -->
+  <div id="sec-quiz" style="display:none">
+    <div class="sticky-prog">
+      <div class="prog-meta">
+        <span id="prog-lbl">Answered: 0 / 15</span>
+        <span id="score-lbl">Score: 0</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="quiz-body">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+        <button onclick="goHome()" style="background:var(--card);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;color:var(--text);font-size:1.1rem;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;">←</button>
+        <div>
+          <div style="font-family:'Baloo 2',sans-serif;font-size:1rem;font-weight:800;" id="quiz-title"></div>
+          <div style="font-size:.75rem;color:var(--muted);" id="quiz-sub"></div>
+        </div>
+      </div>
+      <div id="q-container"></div>
+    </div>
+    <div class="submit-wrap">
+      <button class="submit-btn" onclick="submitQuiz()">Submit Quiz 🎯</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════ MARKSHEET ══════════════════════════════ -->
+  <div id="sec-ms" style="display:none">
+    <div class="ms-wrap">
+      <div class="ms-card">
+        <div class="ms-logo-row"><span class="ms-logo">🏫 Sri Academy</span></div>
+        <div class="ms-subtitle">Maths Quiz — Report Card</div>
+        <div class="ms-row"><span class="lbl">Student</span><span class="val" id="ms-name">—</span></div>
+        <div class="ms-row"><span class="lbl">Standard</span><span class="val" id="ms-std">—</span></div>
+        <div class="ms-row"><span class="lbl">Category</span><span class="val" id="ms-cat">—</span></div>
+        <div class="ms-row"><span class="lbl">Date</span><span class="val" id="ms-date">—</span></div>
+        <div class="ms-divider"></div>
+        <div class="score-ring-wrap">
+          <svg class="score-ring" viewBox="0 0 120 120" width="120" height="120">
+            <circle class="ring-track" cx="60" cy="60" r="50"/>
+            <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="50"/>
+          </svg>
+          <div class="score-inner">
+            <span class="score-big" id="ms-score">0</span>
+            <span class="score-denom">/ 15</span>
+          </div>
+        </div>
+        <div class="ms-remark" id="ms-remark">—</div>
+        <div class="ms-divider"></div>
+        <div class="ms-btn-col">
+          <button class="ms-btn ms-btn-primary" id="ms-retry" onclick="retryQuiz()">🔁 Retry Quiz</button>
+          <button class="ms-btn ms-btn-ghost" onclick="goHome()">🏠 Back to Home</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer">© 2025 Sri Academy</div>
+  </div>
+
+</div><!-- #app -->
+
+<!-- ══════════ BOTTOM SHEET ══════════ -->
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle"></div>
+    <h3>👋 Before You Begin</h3>
+    <div class="field">
+      <label>YOUR NAME</label>
+      <input type="text" id="inp-name" placeholder="Enter your full name" maxlength="50" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>YOUR CLASS</label>
+      <select id="inp-std">
+        <option value="">Select your class</option>
+      </select>
+    </div>
+    <div class="sheet-btns">
+      <button class="sht-btn sht-btn-ok" onclick="startQuiz()">Let's Go 🚀</button>
+      <button class="sht-btn sht-btn-cancel" onclick="closeSheet()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════ STARS ══════ */
+(()=>{
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    const z=Math.random()*2+.4;
+    s.className='star';
+    s.style.cssText=`width:${z}px;height:${z}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${(Math.random()*4+2).toFixed(1)}s;animation-delay:${(Math.random()*6).toFixed(1)}s`;
+    c.appendChild(s);
+  }
+})();
+
+/* ══════ DAY SEED / UTILS ══════ */
+function daySeed(){const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function lcg(seed){let s=seed;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function shuffle(arr,rng){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ══════ QUOTES ══════ */
+const QUOTES=[
+  {q:"Pure mathematics is the poetry of logical ideas.",a:"Albert Einstein"},
+  {q:"Mathematics is the music of reason.",a:"James J. Sylvester"},
+  {q:"Without mathematics, there's nothing you can do.",a:"Shakuntala Devi"},
+  {q:"The essence of mathematics lies in its freedom.",a:"Georg Cantor"},
+  {q:"Mathematics is not about numbers—it's about understanding.",a:"W. P. Thurston"},
+  {q:"The only way to learn mathematics is to do mathematics.",a:"Paul Halmos"},
+  {q:"Go down deep enough and you will find mathematics.",a:"Dean Schlicter"},
+  {q:"Numbers rule the universe.",a:"Pythagoras"},
+  {q:"Mathematics is the language with which God wrote the universe.",a:"Galileo"},
+  {q:"Life is a math equation—convert negatives into positives.",a:"Anonymous"},
+  {q:"Every problem in mathematics has a solution; the beauty is in finding it.",a:"Anonymous"},
+  {q:"Do not worry about difficulties in mathematics—mine are still greater.",a:"Albert Einstein"},
+  {q:"Beauty is the first test: there is no permanent place for ugly mathematics.",a:"G. H. Hardy"},
+  {q:"The study of mathematics begins in minuteness but ends in magnificence.",a:"C. C. Colton"},
+  {q:"Mathematics is the most beautiful creation of the human spirit.",a:"Stefan Banach"},
+  {q:"In mathematics you don't understand things, you just get used to them.",a:"John von Neumann"},
+  {q:"A mathematician who is not a poet will never be a complete mathematician.",a:"K. Weierstrass"},
+  {q:"Mathematics knows no geographic boundaries; the world is one country.",a:"David Hilbert"},
+  {q:"What we know is a drop; what we don't know is an ocean.",a:"Isaac Newton"},
+  {q:"Study mathematics, for it is the door to wisdom.",a:"Roger Bacon"},
+  {q:"The more you know mathematics, the more curious the world becomes.",a:"Anonymous"},
+  {q:"It is not knowledge, but the act of learning that grants greatest enjoyment.",a:"C. F. Gauss"},
+  {q:"Mathematics is a place where you can do things impossible in the real world.",a:"Marcus du Sautoy"},
+  {q:"Mathematics is not only real—it is the only reality.",a:"Martin Gardner"},
+  {q:"An equation has no meaning unless it expresses a thought of God.",a:"S. Ramanujan"},
+  {q:"Arithmetic is the foundation of all mathematics.",a:"Anonymous"},
+  {q:"Algebra is the intellectual instrument for rendering clear the quantitative aspects of the world.",a:"A. N. Whitehead"},
+  {q:"Geometry is the art of correct reasoning from incorrectly drawn figures.",a:"Henri Poincaré"},
+  {q:"There is no branch of mathematics which may not someday be applied to real life.",a:"N. Lobachevsky"},
+  {q:"Mathematics reveals its secrets only to those who approach it with pure love.",a:"Archimedes"},
+  {q:"The mathematician does not study mathematics because it is useful—he studies it because he delights in it.",a:"Henri Poincaré"},
+];
+(()=>{
+  const idx=daySeed()%QUOTES.length;
+  document.getElementById('daily-quote').textContent=QUOTES[idx].q;
+  document.getElementById('quote-attr').textContent='— '+QUOTES[idx].a;
+})();
+
+/* ══════════════════════════════════════════════════════
+   QUESTION BANKS
+══════════════════════════════════════════════════════ */
+
+/* ── JUNIOR (Classes 3–5) — 45 questions ── */
+const JUNIOR=[
+  {q:"What is 347 + 256?",o:["593","603","600","583"],a:1,e:"347+256=603"},
+  {q:"What is 500 – 178?",o:["322","332","312","342"],a:0,e:"500–178=322"},
+  {q:"A basket has 45 apples. 18 are taken out. How many remain?",o:["27","25","23","29"],a:0,e:"45–18=27"},
+  {q:"What is 64 + 37 + 15?",o:["116","114","118","112"],a:0,e:"64+37+15=116"},
+  {q:"What is 800 – 365?",o:["435","445","425","455"],a:0,e:"800–365=435"},
+  {q:"What is 8 × 7?",o:["54","56","58","52"],a:1,e:"8×7=56"},
+  {q:"What is 9 × 6?",o:["54","48","56","63"],a:0,e:"9×6=54"},
+  {q:"48 ÷ 6 = ?",o:["6","7","8","9"],a:2,e:"48÷6=8"},
+  {q:"What is 12 × 5?",o:["55","60","65","70"],a:1,e:"12×5=60"},
+  {q:"63 ÷ 7 = ?",o:["7","8","9","6"],a:2,e:"63÷7=9"},
+  {q:"Which fraction equals 1/2?",o:["2/3","3/4","4/8","5/9"],a:2,e:"4/8=1/2"},
+  {q:"What is 1/4 + 1/4?",o:["1/8","2/4","1/2","3/4"],a:1,e:"1/4+1/4=2/4"},
+  {q:"A pizza has 8 slices; you eat 3. What fraction is left?",o:["3/8","5/8","1/2","4/8"],a:1,e:"8–3=5 left → 5/8"},
+  {q:"How many sides does a hexagon have?",o:["5","6","7","8"],a:1,e:"Hexagon = 6 sides"},
+  {q:"Perimeter of a square with side 7 cm?",o:["21 cm","28 cm","14 cm","35 cm"],a:1,e:"4×7=28 cm"},
+  {q:"Area of a rectangle 5 cm × 4 cm?",o:["20 cm²","18 cm²","22 cm²","16 cm²"],a:0,e:"5×4=20 cm²"},
+  {q:"How many vertices does a cube have?",o:["6","8","10","12"],a:1,e:"Cube has 8 vertices"},
+  {q:"What comes next: 2, 4, 8, 16, __?",o:["24","30","32","18"],a:2,e:"Each doubled → 32"},
+  {q:"What is 4² (4 squared)?",o:["8","12","16","20"],a:2,e:"4×4=16"},
+  {q:"How many zeros are in 1,00,000 (one lakh)?",o:["4","5","6","3"],a:1,e:"1,00,000 has 5 zeros"},
+  {q:"How many minutes in 2 hours 30 minutes?",o:["130","140","150","160"],a:2,e:"2×60+30=150"},
+  {q:"Ravi has ₹250 and spends ₹87. How much is left?",o:["₹153","₹163","₹173","₹143"],a:1,e:"250–87=₹163"},
+  {q:"6 rows of 8 desks each — total desks?",o:["42","48","54","56"],a:1,e:"6×8=48"},
+  {q:"5 packets with 12 biscuits each — total biscuits?",o:["50","55","60","65"],a:2,e:"5×12=60"},
+  {q:"Roman numeral for 25?",o:["XXV","XXIV","XXVI","XXIII"],a:0,e:"XXV=25"},
+  {q:"LCM of 4 and 6?",o:["12","24","6","8"],a:0,e:"LCM(4,6)=12"},
+  {q:"HCF of 12 and 18?",o:["3","4","6","9"],a:2,e:"HCF(12,18)=6"},
+  {q:"Round 487 to the nearest hundred.",o:["400","450","500","490"],a:2,e:"487 → 500"},
+  {q:"¾ of 40 = ?",o:["25","30","35","20"],a:1,e:"¾×40=30"},
+  {q:"5 red + 3 blue + 2 green balls — total?",o:["8","9","10","11"],a:2,e:"5+3+2=10"},
+  {q:"15% of 200 = ?",o:["25","30","20","35"],a:1,e:"15/100×200=30"},
+  {q:"Successor of 9,999?",o:["9,998","10,000","10,001","9,990"],a:1,e:"9,999+1=10,000"},
+  {q:"7 × 8 + 3 = ?",o:["54","59","53","61"],a:1,e:"56+3=59"},
+  {q:"Train departs 09:30 arrives 13:00 — journey time?",o:["3 hrs","3 hrs 30 min","4 hrs","2 hrs 30 min"],a:1,e:"13:00–09:30=3 h 30 min"},
+  {q:"Product of first five natural numbers?",o:["100","120","60","150"],a:1,e:"1×2×3×4×5=120"},
+  {q:"What is 125 + 375?",o:["490","500","510","480"],a:1,e:"125+375=500"},
+  {q:"Predecessor of 10,000?",o:["9,999","9,998","10,001","9,990"],a:0,e:"10,000–1=9,999"},
+  {q:"Perimeter of a rectangle 8 cm × 5 cm?",o:["26 cm","24 cm","28 cm","40 cm"],a:0,e:"2×(8+5)=26 cm"},
+  {q:"What is 3³?",o:["6","9","27","18"],a:2,e:"3×3×3=27"},
+  {q:"How many days in a leap year?",o:["364","365","366","367"],a:2,e:"Leap year = 366 days"},
+  {q:"72 ÷ 8 = ?",o:["7","8","9","10"],a:2,e:"72÷8=9"},
+  {q:"What is 25% of 80?",o:["15","20","25","30"],a:1,e:"25/100×80=20"},
+  {q:"Sum of angles in a triangle?",o:["90°","180°","270°","360°"],a:1,e:"Sum of triangle angles=180°"},
+  {q:"Which is the smallest prime number?",o:["0","1","2","3"],a:2,e:"2 is the smallest prime number"},
+  {q:"What is 1000 – 467?",o:["523","533","543","513"],a:1,e:"1000–467=533"},
+];
+
+/* ── SENIOR (Classes 6–8) — 45 questions ── */
+const SENIOR=[
+  {q:"Solve: 2x + 5 = 17",o:["x=5","x=6","x=7","x=4"],a:1,e:"2x=12 → x=6"},
+  {q:"If 3y – 4 = 11, find y.",o:["4","5","6","7"],a:1,e:"3y=15 → y=5"},
+  {q:"Expand (a + b)²",o:["a²+b²","a²+2ab+b²","a²–2ab+b²","2a+2b"],a:1,e:"(a+b)²=a²+2ab+b²"},
+  {q:"Factorise: x² – 9",o:["(x+9)(x–9)","(x–3)²","(x+3)(x–3)","(x–9)(x+1)"],a:2,e:"x²–9=(x+3)(x–3)"},
+  {q:"Value of x²+x when x=3?",o:["9","12","15","6"],a:1,e:"9+3=12"},
+  {q:"Ratio boys:girls = 3:5 with 24 boys. How many girls?",o:["36","40","32","38"],a:1,e:"3/5=24/x → x=40"},
+  {q:"Divide ₹480 in ratio 3:5.",o:["₹180 & ₹300","₹160 & ₹320","₹240 & ₹240","₹200 & ₹280"],a:0,e:"3/8×480=180; 5/8×480=300"},
+  {q:"Shirt ₹800 with 25% discount — sale price?",o:["₹600","₹550","₹650","₹700"],a:0,e:"Discount=200; 800–200=₹600"},
+  {q:"Population rose from 4000 to 5000 — % increase?",o:["20%","25%","30%","15%"],a:1,e:"1000/4000×100=25%"},
+  {q:"Area of triangle: base 10 cm, height 8 cm?",o:["40 cm²","80 cm²","45 cm²","60 cm²"],a:0,e:"½×10×8=40 cm²"},
+  {q:"Circumference of circle r=7 cm (π=22/7)?",o:["44 cm","22 cm","88 cm","66 cm"],a:0,e:"2×22/7×7=44 cm"},
+  {q:"Area of circle r=14 cm (π=22/7)?",o:["616 cm²","484 cm²","308 cm²","196 cm²"],a:0,e:"22/7×196=616 cm²"},
+  {q:"Triangle angles 55° and 65° — third angle?",o:["60°","55°","70°","65°"],a:0,e:"180–55–65=60°"},
+  {q:"Sum of interior angles of a quadrilateral?",o:["270°","360°","180°","540°"],a:1,e:"Always 360°"},
+  {q:"(–8) × (–5) = ?",o:["–40","40","–13","13"],a:1,e:"–×–=+, so 40"},
+  {q:"LCM of 12, 15, and 20?",o:["60","120","30","90"],a:0,e:"LCM=60"},
+  {q:"HCF of 36 and 48?",o:["6","9","12","18"],a:2,e:"HCF=12"},
+  {q:"5x = 3x + 14 — find x.",o:["5","6","7","8"],a:2,e:"2x=14 → x=7"},
+  {q:"Sum of two consecutive integers is 47. Find them.",o:["23 & 24","22 & 25","21 & 26","24 & 23"],a:0,e:"n+(n+1)=47 → 23 & 24"},
+  {q:"What is 2⁵?",o:["16","32","64","25"],a:1,e:"2⁵=32"},
+  {q:"Simplify 3³ × 3²",o:["3⁶","3⁵","9⁵","27"],a:1,e:"3^(3+2)=3⁵"},
+  {q:"Mean of 4, 7, 13, 16, 20?",o:["11","12","13","10"],a:1,e:"60÷5=12"},
+  {q:"Median of 3, 7, 8, 10, 15?",o:["7","8","10","9"],a:1,e:"Middle value=8"},
+  {q:"Mode of 2,3,3,5,7,3,9?",o:["2","3","5","7"],a:1,e:"3 appears 3 times"},
+  {q:"Buy ₹600 sell ₹750 — profit %?",o:["20%","25%","15%","30%"],a:1,e:"150/600×100=25%"},
+  {q:"Cycle sold at ₹1680 at 16% loss — cost price?",o:["₹2000","₹1960","₹2100","₹1800"],a:0,e:"1680÷0.84=₹2000"},
+  {q:"Car travels 240 km in 4 hours — speed?",o:["50 km/h","55 km/h","60 km/h","65 km/h"],a:2,e:"240÷4=60 km/h"},
+  {q:"Speed 45 km/h, time 3 h — distance?",o:["120 km","130 km","135 km","145 km"],a:2,e:"45×3=135 km"},
+  {q:"Right triangle legs 3 cm & 4 cm — hypotenuse?",o:["5 cm","6 cm","7 cm","8 cm"],a:0,e:"√(9+16)=5 cm"},
+  {q:"Volume of cube side 5 cm?",o:["25 cm³","75 cm³","100 cm³","125 cm³"],a:3,e:"5³=125 cm³"},
+  {q:"Surface area of cube side 4 cm?",o:["64 cm²","96 cm²","48 cm²","80 cm²"],a:1,e:"6×16=96 cm²"},
+  {q:"Volume of box 8×5×3 cm?",o:["100 cm³","110 cm³","120 cm³","130 cm³"],a:2,e:"8×5×3=120 cm³"},
+  {q:"√144 = ?",o:["11","12","13","14"],a:1,e:"√144=12"},
+  {q:"Solve: 4(x–2)=20",o:["x=5","x=6","x=7","x=8"],a:2,e:"4x=28 → x=7"},
+  {q:"Simple interest on ₹5000 at 6% p.a. for 2 years?",o:["₹500","₹550","₹600","₹650"],a:2,e:"SI=5000×6×2/100=₹600"},
+  {q:"If a:b = 2:3 and b:c = 3:4, find a:c.",o:["1:2","2:4","1:3","2:3"],a:1,e:"a:c = 2:4 = 1:2"},
+  {q:"Exterior angle of a regular hexagon?",o:["45°","60°","72°","90°"],a:1,e:"360÷6=60°"},
+  {q:"Compound interest on ₹1000 at 10% p.a. for 2 years?",o:["₹200","₹210","₹220","₹250"],a:1,e:"1000×(1.1²–1)=₹210"},
+  {q:"If 4x – 3 = 2x + 9, find x.",o:["4","5","6","7"],a:2,e:"2x=12 → x=6"},
+  {q:"A number increased by 20% gives 96. Find the number.",o:["72","80","84","76"],a:1,e:"x×1.2=96 → x=80"},
+  {q:"Volume of cylinder r=7 cm, h=10 cm (π=22/7)?",o:["1540 cm³","1440 cm³","1240 cm³","1640 cm³"],a:0,e:"22/7×49×10=1540 cm³"},
+  {q:"Probability of getting a head in one coin toss?",o:["1/4","1/3","1/2","2/3"],a:2,e:"Equally likely: P=1/2"},
+  {q:"Curved surface area of cylinder r=7, h=10 (π=22/7)?",o:["440 cm²","420 cm²","480 cm²","460 cm²"],a:0,e:"2×22/7×7×10=440 cm²"},
+  {q:"Sum of first 10 natural numbers?",o:["45","50","55","60"],a:2,e:"n(n+1)/2=10×11/2=55"},
+  {q:"If one angle of a parallelogram is 70°, the adjacent angle is?",o:["70°","100°","110°","120°"],a:2,e:"Adjacent angles in parallelogram are supplementary: 180–70=110°"},
+  {q:"Find x: x/5 + 3 = 7",o:["10","15","20","25"],a:2,e:"x/5=4 → x=20"},
+];
+
+/* ── ADVANCED (Classes 9–10) — 45 questions ── */
+const ADVANCED=[
+  {q:"Find the roots of x² – 5x + 6 = 0",o:["2 and 3","1 and 6","–2 and –3","3 and 4"],a:0,e:"(x–2)(x–3)=0 → x=2,3"},
+  {q:"If sin θ = 3/5, find cos θ.",o:["4/5","3/4","5/3","4/3"],a:0,e:"cos θ=√(1–9/25)=4/5"},
+  {q:"Discriminant of 2x² – 4x + 2 = 0?",o:["0","4","8","–4"],a:0,e:"b²–4ac=16–16=0"},
+  {q:"tan 45° = ?",o:["0","1/√2","1","√3"],a:2,e:"tan 45°=1"},
+  {q:"nth term of AP: 3, 7, 11, 15 ... for n=10?",o:["39","41","43","45"],a:0,e:"a+(n–1)d=3+9×4=39"},
+  {q:"Sum of first 20 terms of AP with a=5, d=3?",o:["670","680","670","670"],a:0,e:"S=20/2×(2×5+19×3)=10×67=670"},
+  {q:"Distance between (3,4) and (0,0)?",o:["3","4","5","7"],a:2,e:"√(9+16)=5"},
+  {q:"Midpoint of (2,4) and (6,8)?",o:["(4,6)","(8,12)","(3,5)","(4,4)"],a:0,e:"((2+6)/2,(4+8)/2)=(4,6)"},
+  {q:"Volume of sphere r=3 cm (π=22/7)?",o:["113.1 cm³","104 cm³","110 cm³","122 cm³"],a:0,e:"4/3×22/7×27≈113.1 cm³"},
+  {q:"Curved surface area of cone r=7, l=10 (π=22/7)?",o:["220 cm²","200 cm²","240 cm²","180 cm²"],a:0,e:"πrl=22/7×7×10=220 cm²"},
+  {q:"If HCF(a,b)=4 and LCM(a,b)=48, find a×b.",o:["192","96","144","48"],a:0,e:"a×b=HCF×LCM=4×48=192"},
+  {q:"Simplify: (x²–4)/(x–2)",o:["x+2","x–2","x²+2","2x"],a:0,e:"(x–2)(x+2)/(x–2)=x+2"},
+  {q:"cos 60° = ?",o:["√3/2","1/2","1","0"],a:1,e:"cos 60°=1/2"},
+  {q:"sin 30° + cos 60° = ?",o:["1/2","1","√3/2","√2"],a:1,e:"1/2+1/2=1"},
+  {q:"If one root of x² – 5x + k = 0 is 2, find k.",o:["4","6","8","3"],a:1,e:"4–10+k=0 → k=6"},
+  {q:"Probability of getting a prime when rolling a die?",o:["1/2","1/3","2/3","1/6"],a:0,e:"Primes: 2,3,5 → P=3/6=1/2"},
+  {q:"Sum of n terms of GP: a=2, r=3, n=4?",o:["78","80","82","84"],a:1,e:"2(3⁴–1)/(3–1)=2×80/2=80"},
+  {q:"Slope of line joining (1,2) and (3,6)?",o:["1","2","3","4"],a:1,e:"(6–2)/(3–1)=4/2=2"},
+  {q:"Area of triangle with vertices (0,0),(4,0),(0,3)?",o:["6","12","8","10"],a:0,e:"½×4×3=6"},
+  {q:"Tangent to a circle from an external point — relationship between two tangents?",o:["Equal","Perpendicular","Parallel","Intersecting"],a:0,e:"Tangents from external point are equal in length"},
+  {q:"Value of sin²θ + cos²θ?",o:["0","2","1","sin 2θ"],a:2,e:"Fundamental identity: sin²θ+cos²θ=1"},
+  {q:"If 3 is a root of x² – x – k = 0, find k.",o:["4","5","6","3"],a:2,e:"9–3–k=0 → k=6"},
+  {q:"Factorise: 2x² + 7x + 3",o:["(2x+1)(x+3)","(2x+3)(x+1)","(x+3)(x+1)","(2x–1)(x+3)"],a:0,e:"(2x+1)(x+3)=2x²+6x+x+3=2x²+7x+3"},
+  {q:"General term of GP: a=3, r=2. Find T₅.",o:["48","24","96","16"],a:0,e:"T₅=3×2⁴=48"},
+  {q:"Surface area of sphere r=7 cm (π=22/7)?",o:["616 cm²","308 cm²","154 cm²","462 cm²"],a:0,e:"4πr²=4×22/7×49=616 cm²"},
+  {q:"tan²θ + 1 = ?",o:["sec²θ","cosec²θ","cos²θ","sin²θ"],a:0,e:"1+tan²θ=sec²θ"},
+  {q:"Arithmetic mean of 5, 10, 15, 20, 25?",o:["12","13","15","17"],a:2,e:"75÷5=15"},
+  {q:"Angle in a semicircle is always?",o:["45°","60°","90°","180°"],a:2,e:"Angle in semicircle=90° (Thales' theorem)"},
+  {q:"If P(A)=0.3, P(B)=0.4, P(A∩B)=0.1, find P(A∪B).",o:["0.5","0.6","0.7","0.8"],a:1,e:"P(A∪B)=0.3+0.4–0.1=0.6"},
+  {q:"Rationalise: 1/√5",o:["√5","√5/5","5/√5","1/5"],a:1,e:"1/√5 × √5/√5 = √5/5"},
+  {q:"Total surface area of cylinder r=7, h=10 (π=22/7)?",o:["748 cm²","770 cm²","616 cm²","880 cm²"],a:0,e:"2πr(h+r)=2×22/7×7×17=748 cm²"},
+  {q:"Find k so that x=2 is a solution of 3x² – kx + 4 = 0.",o:["4","8","6","10"],a:1,e:"12–2k+4=0 → 2k=16 → k=8"},
+  {q:"Centroid of triangle with vertices (2,4),(6,2),(4,6)?",o:["(4,4)","(3,3)","(5,5)","(4,3)"],a:0,e:"((2+6+4)/3,(4+2+6)/3)=(4,4)"},
+  {q:"If the sum of first n terms of AP is n², find the 5th term.",o:["7","9","11","8"],a:1,e:"Tₙ=Sₙ–Sₙ₋₁=n²–(n–1)²=2n–1; T₅=9"},
+  {q:"cos 0° + sin 90° = ?",o:["0","1","2","√2"],a:2,e:"1+1=2"},
+  {q:"LCM of 2x²y and 4xy² is?",o:["4x²y²","2xy","4xy","8x²y²"],a:0,e:"LCM takes highest powers: 4×x²×y²=4x²y²"},
+  {q:"The point (–3, 4) lies in which quadrant?",o:["I","II","III","IV"],a:1,e:"Negative x, positive y → Quadrant II"},
+  {q:"Volume of cone r=7 cm, h=12 cm (π=22/7)?",o:["616 cm³","308 cm³","1232 cm³","462 cm³"],a:0,e:"1/3×22/7×49×12=616 cm³"},
+  {q:"Solve: √(x+4) = 3",o:["x=5","x=7","x=9","x=13"],a:0,e:"x+4=9 → x=5"},
+  {q:"If A={1,2,3} and B={2,3,4}, find A∩B.",o:["{1,2,3,4}","{2,3}","{1,4}","{2,3,4}"],a:1,e:"Common elements: {2,3}"},
+  {q:"Standard deviation measures?",o:["Central tendency","Spread/dispersion","Frequency","Correlation"],a:1,e:"SD measures how spread out data is from the mean"},
+  {q:"The median class of a frequency distribution is the class where cumulative frequency first exceeds?",o:["n/4","n/2","3n/4","n"],a:1,e:"Median class is where cumulative freq ≥ n/2"},
+  {q:"If (x–2) is a factor of x³ – 3x + 2, what is the value when x=2?",o:["0","2","4","6"],a:0,e:"Factor theorem: if (x–2) is a factor, f(2)=0"},
+  {q:"Simplify: (a³b²)/(a²b³)",o:["a/b","ab","a²/b","a²b"],a:0,e:"a^(3–2) × b^(2–3) = a/b"},
+  {q:"Number of tangents that can be drawn from an external point to a circle?",o:["1","2","3","Infinite"],a:1,e:"Exactly 2 tangents can be drawn from an external point"},
+  {q:"In △ABC, if AB=AC and ∠A=40°, find ∠B.",o:["40°","70°","80°","100°"],a:1,e:"∠B=∠C=(180–40)/2=70°"},
+];
+
+/* ══════════════════════════════════════════════════════
+   TIMER CONFIG (seconds per question based on IQ/level)
+   Junior  3–5  : 45s  (concrete operational, needs more time)
+   Senior  6–8  : 35s  (formal operational beginning)
+   Advanced 9–10: 25s  (formal operational, higher challenge)
+══════════════════════════════════════════════════════ */
+const TIMERS={junior:45,senior:35,advanced:25};
+
+/* ══════ STATE ══════ */
+let S={cat:null,name:'',std:'',qs:[],ans:{},sel:{},score:0,timers:{},timeLeft:{}};
+
+/* ══════ SHEET ══════ */
+function openSheet(cat){
+  S.cat=cat;
+  const sel=document.getElementById('inp-std');
+  sel.innerHTML='<option value="">Select your class</option>';
+  let classes=cat==='junior'?['Class 3','Class 4','Class 5']:cat==='senior'?['Class 6','Class 7','Class 8']:['Class 9','Class 10'];
+  classes.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o);});
+  document.getElementById('inp-name').value='';
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSheet(){document.getElementById('overlay').classList.remove('open');}
+function overlayClick(e){if(e.target===document.getElementById('overlay'))closeSheet();}
+
+/* ══════ START ══════ */
+function startQuiz(){
+  const n=document.getElementById('inp-name').value.trim();
+  const s=document.getElementById('inp-std').value;
+  if(!n){alert('Please enter your name!');return;}
+  if(!s){alert('Please select your class!');return;}
+  S.name=n;S.std=s;S.ans={};S.sel={};S.score=0;S.timers={};S.timeLeft={};
+  closeSheet();
+
+  const bank=S.cat==='junior'?JUNIOR:S.cat==='senior'?SENIOR:ADVANCED;
+  const seed=S.cat==='junior'?0:S.cat==='senior'?9999:19999;
+  const ds=daySeed()+seed;
+  const pool=shuffle(bank,lcg(ds)).slice(0,15);
+  const devSeed=ds^(screen.width*1000+screen.height);
+  S.qs=shuffle(pool,lcg(devSeed));
+
+  buildQuiz();
+  show('sec-quiz');
+  window.scrollTo(0,0);
+}
+
+/* ══════ BUILD QUIZ ══════ */
+function buildQuiz(){
+  const catLabels={junior:'Classes 3–5',senior:'Classes 6–8',advanced:'Classes 9–10'};
+  document.getElementById('quiz-title').textContent=catLabels[S.cat]+' Quiz';
+  document.getElementById('quiz-sub').textContent=S.name+' · '+S.std;
+  updateProg();
+
+  const con=document.getElementById('q-container');
+  con.innerHTML='';
+  const sec=TIMERS[S.cat];
+  const numClass=S.cat==='advanced'?'adv':S.cat==='senior'?'sen':'';
+
+  S.qs.forEach((q,i)=>{
+    const card=document.createElement('div');
+    card.className='q-card'+(i>0?' locked':'');
+    card.id='qc'+i;
+
+    const opts=q.o.map((o,j)=>`
+      <button class="opt-btn" id="ob${i}_${j}" onclick="pick(${i},${j})">
+        <span class="opt-letter">${String.fromCharCode(65+j)}</span>${o}
+      </button>`).join('');
+
+    const sabReadyClass=S.cat==='advanced'?'ready-adv':'ready';
+
+    card.innerHTML=`
+      ${i>0?`<div class="locked-msg" id="lk${i}">🔒 Waiting for previous question…</div>`:''}
+      <div class="q-num ${numClass}">Question ${i+1} of 15</div>
+      <div class="q-timer-row">
+        <div class="q-timer-track"><div class="q-timer-fill" id="tf${i}" style="width:100%"></div></div>
+        <div class="q-timer-num" id="tn${i}">${sec}s</div>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <div class="opts">${opts}</div>
+      <button class="show-ans-btn" id="sab${i}" onclick="showAns(${i})" disabled>💡 Show Answer</button>
+      <div class="ans-reveal" id="ar${i}">
+        ✅ <strong>Correct Answer:</strong> ${q.o[q.a]}<br>
+        <span style="opacity:.75;font-size:.78rem">📖 ${q.e}</span>
+      </div>`;
+
+    con.appendChild(card);
+  });
+
+  // Only start timer for Q0
+  startQTimer(0,sec);
+}
+
+/* ══════ PICK (select option — single select only) ══════ */
+function pick(qi,oi){
+  if(S.ans[qi]!==undefined)return; // already confirmed
+
+  // Deselect previous selection if any
+  if(S.sel[qi]!==undefined && S.sel[qi]!==oi){
+    const prev=document.getElementById(`ob${qi}_${S.sel[qi]}`);
+    if(prev) prev.classList.remove('selected');
+  }
+
+  S.sel[qi]=oi;
+
+  // Highlight only this option
+  for(let j=0;j<4;j++){
+    const b=document.getElementById(`ob${qi}_${j}`);
+    if(b) b.classList.toggle('selected',j===oi);
+  }
+
+  // Enable Show Answer button
+  const sab=document.getElementById('sab'+qi);
+  if(sab){
+    sab.disabled=false;
+    sab.classList.add(S.cat==='advanced'?'ready-adv':'ready');
+  }
+}
+
+/* ══════ SHOW ANSWER (confirms selection) ══════ */
+function showAns(qi){
+  if(S.ans[qi]!==undefined)return;
+  if(S.sel[qi]===undefined)return;
+
+  const oi=S.sel[qi];
+  const q=S.qs[qi];
+  const correct=oi===q.a;
+
+  // Stop this question's timer
+  stopQTimer(qi);
+
+  S.ans[qi]=oi;
+  updateProg();
+
+  // Lock all options and show result
+  for(let j=0;j<4;j++){
+    const b=document.getElementById(`ob${qi}_${j}`);
+    if(!b)continue;
+    b.disabled=true;
+    b.classList.remove('selected');
+    if(j===q.a) b.classList.add('correct');
+    else if(j===oi) b.classList.add('wrong');
+  }
+
+  const card=document.getElementById('qc'+qi);
+  card.classList.add(correct?'answered-correct':'answered-wrong');
+
+  // Show reveal panel with feedback
+  const ar=document.getElementById('ar'+qi);
+  if(ar){
+    const fb=correct
+      ?`<div class="ans-feedback fb-correct">✅ Correct! Well done!</div>`
+      :`<div class="ans-feedback fb-wrong">❌ Wrong! The correct answer is above.</div>`;
+    ar.innerHTML+=fb;
+    ar.classList.add('open');
+  }
+
+  // Hide show answer button
+  const sab=document.getElementById('sab'+qi);
+  if(sab) sab.style.display='none';
+
+  // Unlock next question
+  unlockNext(qi);
+}
+
+/* ══════ PER-QUESTION TIMER ══════ */
+function startQTimer(qi,sec){
+  S.timeLeft[qi]=sec;
+  updateTimerUI(qi,sec,sec);
+
+  S.timers[qi]=setInterval(()=>{
+    S.timeLeft[qi]--;
+    updateTimerUI(qi,S.timeLeft[qi],sec);
+    if(S.timeLeft[qi]<=0){
+      clearInterval(S.timers[qi]);
+      if(S.ans[qi]===undefined) timeoutQ(qi);
+    }
+  },1000);
+}
+
+function stopQTimer(qi){
+  if(S.timers[qi]){clearInterval(S.timers[qi]);delete S.timers[qi];}
+}
+
+function stopAllTimers(){
+  Object.keys(S.timers).forEach(k=>{clearInterval(S.timers[k]);});
+  S.timers={};
+}
+
+function updateTimerUI(qi,left,max){
+  const fill=document.getElementById('tf'+qi);
+  const num=document.getElementById('tn'+qi);
+  if(!fill||!num)return;
+  const pct=Math.max(0,(left/max)*100);
+  fill.style.width=pct+'%';
+  num.textContent=left>0?left+'s':'0s';
+  const isWarn=left<=Math.floor(max*.4)&&left>Math.floor(max*.15);
+  const isDanger=left<=Math.floor(max*.15);
+  fill.className='q-timer-fill'+(isDanger?' danger':isWarn?' warn':'');
+  num.className='q-timer-num'+(isDanger?' danger':isWarn?' warn':'');
+}
+
+/* ══════ TIMEOUT ══════ */
+function timeoutQ(qi){
+  const q=S.qs[qi];
+  S.ans[qi]=-1; // timed out marker
+  updateProg();
+
+  // Disable all options
+  for(let j=0;j<4;j++){
+    const b=document.getElementById(`ob${qi}_${j}`);
+    if(b){b.disabled=true;b.classList.remove('selected');if(j===q.a)b.classList.add('correct');}
+  }
+
+  const card=document.getElementById('qc'+qi);
+  card.classList.add('timed-out');
+
+  // Show reveal
+  const ar=document.getElementById('ar'+qi);
+  if(ar){
+    ar.innerHTML+=`<div class="ans-feedback fb-timeout">⏰ Time's up! Study the answer above.</div>`;
+    ar.classList.add('open');
+  }
+
+  const sab=document.getElementById('sab'+qi);
+  if(sab) sab.style.display='none';
+
+  unlockNext(qi);
+}
+
+/* ══════ UNLOCK NEXT QUESTION ══════ */
+function unlockNext(qi){
+  const next=qi+1;
+  if(next>=S.qs.length)return;
+
+  const card=document.getElementById('qc'+next);
+  if(!card)return;
+
+  card.classList.remove('locked');
+  const lk=document.getElementById('lk'+next);
+  if(lk)lk.remove();
+
+  // Start next question's timer
+  startQTimer(next,TIMERS[S.cat]);
+
+  // Scroll to next question
+  setTimeout(()=>card.scrollIntoView({behavior:'smooth',block:'start'}),300);
+}
+
+/* ══════ PROGRESS ══════ */
+function updateProg(){
+  const done=Object.keys(S.ans).length;
+  document.getElementById('prog-fill').style.width=(done/15*100)+'%';
+  document.getElementById('prog-lbl').textContent=`Answered: ${done} / 15`;
+  let sc=0;Object.entries(S.ans).forEach(([i,j])=>{if(S.qs[i]&&j===S.qs[i].a)sc++;});
+  document.getElementById('score-lbl').textContent='Score: '+sc;
+}
+
+/* ══════ SUBMIT ══════ */
+function submitQuiz(){
+  const left=15-Object.keys(S.ans).length;
+  if(left>0&&!confirm(`${left} question(s) unanswered. Submit anyway?`))return;
+  stopAllTimers();
+  let sc=0;S.qs.forEach((q,i)=>{if(S.ans[i]===q.a)sc++;});
+  S.score=sc;showMS();
+}
+
+/* ══════ MARKSHEET ══════ */
+function showMS(){
+  stopAllTimers();
+  const catLabels={junior:'Classes 3–5',senior:'Classes 6–8',advanced:'Classes 9–10'};
+  document.getElementById('ms-name').textContent=S.name;
+  document.getElementById('ms-std').textContent=S.std;
+  document.getElementById('ms-cat').textContent=catLabels[S.cat];
+  document.getElementById('ms-date').textContent=new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('ms-score').textContent=S.score;
+
+  const circ=2*Math.PI*50;
+  const offset=circ-(circ*S.score/15);
+  const ring=document.getElementById('ring-fill');
+  ring.style.strokeDashoffset=circ;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ring.style.strokeDashoffset=offset;}));
+
+  let txt,cls;
+  if(S.score>=13){txt='🏆 Excellent!';cls='rem-ex';}
+  else if(S.score>=10){txt='⭐ Good Work!';cls='rem-gd';}
+  else if(S.score>=7){txt='👍 Average';cls='rem-av';}
+  else{txt='📚 Needs Improvement';cls='rem-bf';}
+  const rem=document.getElementById('ms-remark');
+  rem.textContent=txt;rem.className='ms-remark '+cls;
+  show('sec-ms');window.scrollTo(0,0);
+}
+
+/* ══════ NAV ══════ */
+function show(id){
+  ['sec-home','sec-quiz','sec-ms'].forEach(s=>document.getElementById(s).style.display=s===id?'block':'none');
+}
+function goHome(){stopAllTimers();show('sec-home');window.scrollTo(0,0);}
+function retryQuiz(){
+  stopAllTimers();
+  S.ans={};S.sel={};S.score=0;S.timers={};S.timeLeft={};
+  const bank=S.cat==='junior'?JUNIOR:S.cat==='senior'?SENIOR:ADVANCED;
+  const seed=S.cat==='junior'?0:S.cat==='senior'?9999:19999;
+  const ds=daySeed()+seed;
+  const pool=shuffle(bank,lcg(ds)).slice(0,15);
+  const devSeed=ds^(screen.width*1234+screen.height*567+Date.now()%1000);
+  S.qs=shuffle(pool,lcg(devSeed));
+  buildQuiz();show('sec-quiz');window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
